@@ -58,7 +58,17 @@ jobs:
           QT_QPA_PLATFORM: offscreen
         run: |
           if [ "$RUNNER_OS" = "Windows" ]; then
-            ./build/gymdesk_tests.exe -v2
+            # Run each test in its own process so a crash names the test and
+            # does not hide earlier output.
+            failed=0
+            for t in $(./build/gymdesk_tests.exe -functions | grep -o '^[A-Za-z0-9_]*()' | tr -d '()'); do
+              echo "=== $t"
+              if ! ./build/gymdesk_tests.exe "$t"; then
+                echo "FAILED: $t"
+                failed=1
+              fi
+            done
+            exit $failed
           else
             ctest --test-dir build --output-on-failure
           fi
