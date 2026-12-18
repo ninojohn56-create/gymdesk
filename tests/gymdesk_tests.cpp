@@ -20,8 +20,10 @@
 #include <QTemporaryDir>
 #include <QtTest>
 
+#ifdef Q_OS_UNIX
 #include <pty.h>
 #include <unistd.h>
+#endif
 
 #include "backend.h"
 #include "serialreader.h"
@@ -408,6 +410,7 @@ private slots:
     }
 
     void serialReaderReadsCardIds() {
+#ifdef Q_OS_UNIX
         int master = -1, slave = -1;
         char name[256] = {};
         QVERIFY(openpty(&master, &slave, name, nullptr, nullptr) == 0);
@@ -429,6 +432,9 @@ private slots:
         reader.close();
         QVERIFY(!reader.isOpen());
         ::close(master);
+#else
+        QSKIP("The pseudo-terminal card test needs a Unix pty");
+#endif
     }
 
     void serialReaderReportsMissingDevice() {

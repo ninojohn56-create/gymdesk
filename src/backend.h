@@ -35,6 +35,8 @@ class Backend : public QObject {
     Q_PROPERTY(QString gymName READ gymName NOTIFY settingsChanged)
     Q_PROPERTY(QString currencySymbol READ currencySymbol NOTIFY settingsChanged)
     Q_PROPERTY(QString databasePath READ databasePath CONSTANT)
+    Q_PROPERTY(QString defaultSerialPort READ defaultSerialPort CONSTANT)
+    Q_PROPERTY(QString serialPortHint READ serialPortHint CONSTANT)
     Q_PROPERTY(bool scanEnabled READ scanEnabled WRITE setScanEnabled NOTIFY scanEnabledChanged)
 
 public:
@@ -49,6 +51,9 @@ public:
     QString gymName() const { return m_settings.value("gym_name"); }
     QString currencySymbol() const { return m_settings.value("currency"); }
     QString databasePath() const { return m_dbPath; }
+    QString defaultSerialPort() const;
+    QString serialPortHint() const;
+    Q_INVOKABLE QStringList serialPorts() const;
     bool scanEnabled() const { return m_scanEnabled; }
     void setScanEnabled(bool enabled);
 

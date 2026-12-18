@@ -58,7 +58,11 @@ int main(int argc, char *argv[]) {
 
     QQuickStyle::setStyle("Material");
 
+#ifdef Q_OS_WIN
+    QFont appFont(QStringLiteral("Segoe UI"));
+#else
     QFont appFont(QStringLiteral("Adwaita Sans"));
+#endif
     appFont.setPixelSize(13);
     app.setFont(appFont);
 

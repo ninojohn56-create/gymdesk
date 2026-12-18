@@ -404,5 +404,8 @@
   "What does this plan include?": "Hvad indeholder denne plan?",
   "Works with USB keyboard-wedge readers and serial readers.": "Virker med USB-tastaturkile-læsere og serielle læsere.",
   "Workspace": "Arbejdsområde",
-  "Yesterday": "I går"
+  "Yesterday": "I går",
+  "Detected:": "Fundet:",
+  "On Windows the device is usually COM3 or COM4 — check Ports (COM & LPT) in Device Manager.": "På Windows er enheden normalt COM3 eller COM4 — find den under Porte (COM og LPT) i Enhedshåndtering.",
+  "On macOS pick the port under /dev/cu.usbserial or /dev/cu.usbmodem.": "På macOS vælg porten under /dev/cu.usbserial eller /dev/cu.usbmodem."
 }

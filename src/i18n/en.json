@@ -404,5 +404,8 @@
   "What does this plan include?": "What does this plan include?",
   "Works with USB keyboard-wedge readers and serial readers.": "Works with USB keyboard-wedge readers and serial readers.",
   "Workspace": "Workspace",
-  "Yesterday": "Yesterday"
+  "Yesterday": "Yesterday",
+  "Detected:": "Detected:",
+  "On Windows the device is usually COM3 or COM4 — check Ports (COM & LPT) in Device Manager.": "On Windows the device is usually COM3 or COM4 — check Ports (COM & LPT) in Device Manager.",
+  "On macOS pick the port under /dev/cu.usbserial or /dev/cu.usbmodem.": "On macOS pick the port under /dev/cu.usbserial or /dev/cu.usbmodem."
 }

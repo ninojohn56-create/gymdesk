@@ -20,7 +20,7 @@ namespace gymutil {
 inline const QHash<QString, QString> &defaultSettings() {
     static const QHash<QString, QString> defaults{
         {"gym_name", "Forge Fitness"}, {"currency", "$"},          {"auto_checkout_hours", "4"},
-        {"expiring_days", "7"},        {"reader_mode", "keyboard"}, {"serial_port", "/dev/ttyUSB0"},
+        {"expiring_days", "7"},        {"reader_mode", "keyboard"}, {"serial_port", SerialRfidReader::defaultPort()},
         {"serial_baud", "9600"},
     };
     return defaults;

@@ -4,45 +4,77 @@ on:
   pull_request:
   push:
     branches: [main, master]
+    tags: ["v*"]
 
 permissions:
   contents: read
 
 jobs:
   test:
-    name: Build and test
-    runs-on: ubuntu-latest
-    # The app ships as an Arch package built against Arch's Qt, so it's tested there.
-    container: archlinux:latest
+    name: Build and test (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
     defaults:
       run:
         shell: bash
     steps:
-      - name: Install git for the checkout
-        run: pacman -Syu --noconfirm --needed git
-
       - uses: actions/checkout@v4
 
-      - name: Install the package's dependencies
-        # The package lives in omarchy-pkgs, so its PKGBUILD is the one list of what the app needs and CI reads it rather than keeping a copy.
+      - name: Install Linux Qt runtime libraries
+        if: runner.os == 'Linux'
         run: |
-          curl -fsSL "https://raw.githubusercontent.com/omacom/omarchy-pkgs/master/pkgbuilds/${{ github.event.repository.name }}/PKGBUILD" -o "$RUNNER_TEMP/PKGBUILD"
-          source "$RUNNER_TEMP/PKGBUILD"
-          deps=("${depends[@]}" "${makedepends[@]}" "${checkdepends[@]}")
-          pacman -S --noconfirm --needed base-devel cmake dbus "${deps[@]%%[<>=]*}"
+          sudo apt-get update
+          sudo apt-get install -y libgl1-mesa-dev libxkbcommon-dev libxkbcommon-x11-0 libfontconfig1 libegl1
 
-      - name: Set up a user and a locale like a desktop's
-        # Root can read any file, so tests about unreadable ones need an ordinary user, with a second group for tests that change a file's group; and the container generates no locale.
-        run: |
-          useradd -m tester
-          groupadd other
-          usermod -aG other tester
-          chown -R tester .
-          sed -i 's/^#en_US.UTF-8/en_US.UTF-8/' /etc/locale.gen
-          locale-gen
+      - name: Install Qt
+        uses: jurplel/install-qt-action@v4
+        with:
+          version: '6.8.*'
+          cache: true
+          modules: qtserialport
+
+      - name: Configure
+        run: cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
 
       - name: Build
-        run: su tester -c bin/build
+        run: cmake --build build --parallel
 
       - name: Test
-        run: su tester -c 'LANG=en_US.UTF-8 dbus-run-session -- bin/test'
+        env:
+          QT_QPA_PLATFORM: offscreen
+        run: ctest --test-dir build --output-on-failure
+
+      - name: Package for Windows
+        if: runner.os == 'Windows'
+        run: |
+          mkdir -p dist/GymDesk-Windows
+          cp build/gymdesk.exe dist/GymDesk-Windows/
+          windeployqt --release --no-translations --qmldir src dist/GymDesk-Windows/gymdesk.exe
+          cp README.md LICENSE dist/GymDesk-Windows/
+          cd dist && 7z a -tzip GymDesk-Windows.zip GymDesk-Windows >/dev/null
+
+      - name: Upload Windows build
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: GymDesk-Windows
+          path: dist/GymDesk-Windows.zip
+
+  release:
+    name: Attach Windows build to release
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: GymDesk-Windows
+          path: dist
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: dist/GymDesk-Windows.zip

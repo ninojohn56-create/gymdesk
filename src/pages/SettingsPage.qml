@@ -12,6 +12,7 @@ Item {
     property string errorText: ""
     property int pendingResetMode: 0   // 1 = demo, 2 = fresh
     property int exportedCount: 0
+    property var detectedPorts: []
 
     readonly property var bauds: [
         { value: 1200, label: "1200" },
@@ -31,9 +32,10 @@ Item {
         expiringField.text = String(s.expiring_days || 7)
         autoField.text = String(s.auto_checkout_hours || 4)
         readerMode = s.reader_mode || "keyboard"
-        portField.text = s.serial_port || "/dev/ttyUSB0"
+        portField.text = s.serial_port || backend.defaultSerialPort
         serialBaud = s.serial_baud || 9600
         errorText = ""
+        detectedPorts = backend.serialPorts()
     }
 
     function save() {
@@ -359,7 +361,7 @@ Item {
                                 AppTextField {
                                     id: portField
                                     Layout.fillWidth: true
-                                    placeholderText: "/dev/ttyUSB0"
+                                    placeholderText: backend.defaultSerialPort
                                     icon: "plug"
                                     mono: true
                                     maximumLength: 120
@@ -380,10 +382,36 @@ Item {
                         }
                         Text {
                             Layout.fillWidth: true
-                            text: qsTr("On Linux the device is usually /dev/ttyUSB0 or /dev/ttyACM0, and your user needs to be in the dialout group.")
+                            text: backend.serialPortHint
                             color: Ui.faint()
                             font.pixelSize: 11
                             wrapMode: Text.Wrap
+                        }
+                        RowLayout {
+                            Layout.fillWidth: true
+                            Layout.maximumWidth: Number.POSITIVE_INFINITY
+                            visible: page.detectedPorts.length > 0
+                            spacing: 6
+                            Text {
+                                text: qsTr("Detected:")
+                                color: Ui.faint()
+                                font.pixelSize: 11
+                            }
+                            Flow {
+                                id: detectedFlow
+                                Layout.fillWidth: true
+                                Layout.preferredHeight: childrenRect.height
+                                spacing: 6
+                                Repeater {
+                                    model: page.detectedPorts
+                                    AppButton {
+                                        text: modelData
+                                        compact: true
+                                        selected: portField.text === modelData
+                                        onClicked: portField.text = modelData
+                                    }
+                                }
+                            }
                         }
                         RowLayout {
                             Layout.maximumWidth: Number.POSITIVE_INFINITY

@@ -9,7 +9,7 @@ if(NOT CMAKE_BUILD_TYPE)
   set(CMAKE_BUILD_TYPE Release)
 endif()
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Network Sql Qml Quick QuickControls2 DBus Svg Test)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Network Sql Qml Quick QuickControls2 SerialPort Svg Test)
 
 # Everything but main.cpp, shared by the app and the tests, so each source
 # compiles once and a new file in src/ needs no line here.
@@ -18,11 +18,18 @@ list(REMOVE_ITEM gymdesk_sources ${CMAKE_SOURCE_DIR}/src/main.cpp)
 add_library(gymdesk_core STATIC ${gymdesk_sources})
 target_include_directories(gymdesk_core PUBLIC src)
 target_link_libraries(gymdesk_core PUBLIC
-  Qt6::Core Qt6::Gui Qt6::Network Qt6::Sql Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::DBus Qt6::Svg)
+  Qt6::Core Qt6::Gui Qt6::Network Qt6::Sql Qt6::Qml Qt6::Quick Qt6::QuickControls2 Qt6::SerialPort Qt6::Svg)
 target_compile_options(gymdesk_core PUBLIC -Wall -Wextra)
 
 add_executable(gymdesk src/main.cpp src/resources.qrc)
 target_link_libraries(gymdesk PRIVATE gymdesk_core)
+if(MSVC)
+  target_compile_options(gymdesk_core PUBLIC /utf-8)
+endif()
+if(WIN32)
+  target_sources(gymdesk PRIVATE share/gymdesk.rc)
+  set_target_properties(gymdesk PROPERTIES WIN32_EXECUTABLE TRUE)
+endif()
 
 # The tests load the real Main.qml, so they carry the resources too.
 enable_testing()

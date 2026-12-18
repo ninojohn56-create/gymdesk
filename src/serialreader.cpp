@@ -1,26 +1,36 @@
 #include "serialreader.h"
 
-#include <QSocketNotifier>
-
-#include <cerrno>
-#include <cstring>
-#include <fcntl.h>
-#include <termios.h>
-#include <unistd.h>
+#include <QSerialPort>
 
 namespace {
 
-speed_t baudConstant(int baud) {
+bool supportedBaud(int baud) {
     switch (baud) {
-    case 1200: return B1200;
-    case 2400: return B2400;
-    case 4800: return B4800;
-    case 9600: return B9600;
-    case 19200: return B19200;
-    case 38400: return B38400;
-    case 57600: return B57600;
-    case 115200: return B115200;
-    default: return 0;
+    case 1200:
+    case 2400:
+    case 4800:
+    case 9600:
+    case 19200:
+    case 38400:
+    case 57600:
+    case 115200:
+        return true;
+    default:
+        return false;
+    }
+}
+
+qint32 qtBaud(int baud) {
+    switch (baud) {
+    case 1200: return QSerialPort::Baud1200;
+    case 2400: return QSerialPort::Baud2400;
+    case 4800: return QSerialPort::Baud4800;
+    case 9600: return QSerialPort::Baud9600;
+    case 19200: return QSerialPort::Baud19200;
+    case 38400: return QSerialPort::Baud38400;
+    case 57600: return QSerialPort::Baud57600;
+    case 115200: return QSerialPort::Baud115200;
+    default: return QSerialPort::Baud9600;
     }
 }
 
@@ -48,73 +58,74 @@ QString SerialRfidReader::normalizeUid(const QString &raw) {
     return out;
 }
 
+bool SerialRfidReader::isSupportedBaud(int baud) {
+    return supportedBaud(baud);
+}
+
+bool SerialRfidReader::isOpen() const {
+    return m_open && m_serial && m_serial->isOpen();
+}
+
+QString SerialRfidReader::defaultPort() {
+#if defined(Q_OS_WIN)
+    return QStringLiteral("COM3");
+#elif defined(Q_OS_MACOS)
+    return QStringLiteral("/dev/cu.usbserial");
+#else
+    return QStringLiteral("/dev/ttyUSB0");
+#endif
+}
+
 bool SerialRfidReader::open(const QString &port, int baud) {
     close();
     m_error.clear();
     m_port.clear();
-    const speed_t speed = baudConstant(baud);
     if (port.trimmed().isEmpty()) {
         m_error = tr("No serial device is set");
         emit statusChanged();
         return false;
     }
-    if (speed == 0) {
+    if (!supportedBaud(baud)) {
         m_error = tr("Unsupported baud rate: %1").arg(baud);
         emit statusChanged();
         return false;
     }
 
-    const QByteArray path = port.trimmed().toLocal8Bit();
-    const int fd = ::open(path.constData(), O_RDWR | O_NOCTTY | O_NONBLOCK);
-    if (fd < 0) {
-        m_error = QString::fromLocal8Bit(std::strerror(errno));
-        emit statusChanged();
-        return false;
+    if (!m_serial) {
+        m_serial = new QSerialPort(this);
+        connect(m_serial, &QSerialPort::readyRead, this, &SerialRfidReader::readAvailable);
+        connect(m_serial, &QSerialPort::errorOccurred, this, [this](QSerialPort::SerialPortError error) {
+            if (error == QSerialPort::NoError)
+                return;
+            if (m_open)
+                fail(m_serial->errorString());
+        });
     }
 
-    termios tty{};
-    if (tcgetattr(fd, &tty) != 0) {
-        const QString message = QString::fromLocal8Bit(std::strerror(errno));
-        ::close(fd);
-        m_error = message;
+    m_serial->setPortName(port.trimmed());
+    m_serial->setBaudRate(qtBaud(baud));
+    m_serial->setDataBits(QSerialPort::Data8);
+    m_serial->setParity(QSerialPort::NoParity);
+    m_serial->setStopBits(QSerialPort::OneStop);
+    m_serial->setFlowControl(QSerialPort::NoFlowControl);
+    if (!m_serial->open(QIODevice::ReadWrite)) {
+        m_error = m_serial->errorString();
         emit statusChanged();
         return false;
     }
-    cfmakeraw(&tty);
-    tty.c_cflag |= (CLOCAL | CREAD);
-    tty.c_cflag &= ~CRTSCTS;
-    tty.c_cc[VMIN] = 0;
-    tty.c_cc[VTIME] = 0;
-    cfsetispeed(&tty, speed);
-    cfsetospeed(&tty, speed);
-    if (tcsetattr(fd, TCSANOW, &tty) != 0) {
-        const QString message = QString::fromLocal8Bit(std::strerror(errno));
-        ::close(fd);
-        m_error = message;
-        emit statusChanged();
-        return false;
-    }
-
-    m_fd = fd;
+    m_serial->clear();
     m_port = port.trimmed();
     m_buffer.clear();
-    m_notifier = new QSocketNotifier(m_fd, QSocketNotifier::Read, this);
-    connect(m_notifier, &QSocketNotifier::activated, this, [this] { readAvailable(); });
+    m_open = true;
     emit statusChanged();
     return true;
 }
 
 void SerialRfidReader::close() {
-    const bool wasOpen = m_fd >= 0;
-    if (m_notifier) {
-        m_notifier->setEnabled(false);
-        m_notifier->deleteLater();
-        m_notifier = nullptr;
-    }
-    if (m_fd >= 0) {
-        ::close(m_fd);
-        m_fd = -1;
-    }
+    const bool wasOpen = m_open;
+    m_open = false;
+    if (m_serial && m_serial->isOpen())
+        m_serial->close();
     m_buffer.clear();
     m_idle.stop();
     if (wasOpen)
@@ -122,16 +133,10 @@ void SerialRfidReader::close() {
 }
 
 void SerialRfidReader::fail(const QString &message) {
-    const bool wasOpen = m_fd >= 0;
-    if (m_notifier) {
-        m_notifier->setEnabled(false);
-        m_notifier->deleteLater();
-        m_notifier = nullptr;
-    }
-    if (m_fd >= 0) {
-        ::close(m_fd);
-        m_fd = -1;
-    }
+    const bool wasOpen = m_open;
+    m_open = false;
+    if (m_serial && m_serial->isOpen())
+        m_serial->close();
     m_error = message;
     m_buffer.clear();
     m_idle.stop();
@@ -140,27 +145,16 @@ void SerialRfidReader::fail(const QString &message) {
 }
 
 void SerialRfidReader::readAvailable() {
-    char chunk[512];
-    for (;;) {
-        const ssize_t count = ::read(m_fd, chunk, sizeof(chunk));
-        if (count > 0) {
-            m_buffer.append(chunk, static_cast<int>(count));
-            // A reader may send its ID without a line ending; an idle gap ends it.
-            m_idle.start();
-        } else if (count == 0) {
-            // No more bytes (or a hang-up); wait for the next readable event.
-            break;
-        } else if (errno == EAGAIN || errno == EWOULDBLOCK) {
-            break;
-        } else if (errno == EINTR) {
-            continue;
-        } else {
-            fail(QString::fromLocal8Bit(std::strerror(errno)));
-            return;
-        }
+    const QByteArray chunk = m_serial ? m_serial->readAll() : QByteArray();
+    if (!chunk.isEmpty()) {
+        m_buffer.append(chunk);
+        // A reader may send its ID without a line ending; an idle gap ends it.
+        m_idle.start();
     }
     if (m_buffer.contains('\n') || m_buffer.contains('\r'))
         processBuffer(false);
+    else if (!m_buffer.isEmpty())
+        m_idle.start();
 }
 
 void SerialRfidReader::processBuffer(bool wholeBuffer) {

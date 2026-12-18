@@ -11,6 +11,7 @@
 #include <QKeyEvent>
 #include <QLocale>
 #include <QSaveFile>
+#include <QSerialPortInfo>
 #include <QStandardPaths>
 #include <QSqlError>
 #include <QSqlQuery>
@@ -334,6 +335,37 @@ QString Backend::readerMode() const {
     return m_settings.value("reader_mode", "keyboard");
 }
 
+QString Backend::defaultSerialPort() const {
+    return SerialRfidReader::defaultPort();
+}
+
+QString Backend::serialPortHint() const {
+#if defined(Q_OS_WIN)
+    return tr("On Windows the device is usually COM3 or COM4 — check Ports (COM & LPT) in Device Manager.");
+#elif defined(Q_OS_MACOS)
+    return tr("On macOS pick the port under /dev/cu.usbserial or /dev/cu.usbmodem.");
+#else
+    return tr("On Linux the device is usually /dev/ttyUSB0 or /dev/ttyACM0, and your user needs to be in the dialout group.");
+#endif
+}
+
+QStringList Backend::serialPorts() const {
+    QStringList ports;
+    for (const QSerialPortInfo &info : QSerialPortInfo::availablePorts()) {
+        const QString port = info.systemLocation().isEmpty() ? info.portName() : info.systemLocation();
+#if defined(Q_OS_LINUX)
+        // Linux lists dozens of legacy 8250 ports (/dev/ttyS*); no USB reader
+        // is ever plugged into one of those.
+        if (port.startsWith(QStringLiteral("/dev/ttyS")))
+            continue;
+#endif
+        if (!port.isEmpty() && !ports.contains(port))
+            ports << port;
+    }
+    ports.sort(Qt::CaseInsensitive);
+    return ports;
+}
+
 void Backend::setReaderStatus(const QString &status, bool connected) {
     if (status == m_readerStatus && connected == m_readerConnected)
         return;
@@ -642,7 +674,7 @@ QVariantMap Backend::saveSettings(const QVariantMap &data) {
     const QString gymName = data.value("gym_name").toString().trimmed();
     const QString currency = data.value("currency").toString().trimmed();
     const QString mode = data.value("reader_mode", QStringLiteral("keyboard")).toString();
-    const QString port = data.value("serial_port", QStringLiteral("/dev/ttyUSB0")).toString().trimmed();
+    const QString port = data.value("serial_port", SerialRfidReader::defaultPort()).toString().trimmed();
     const int hours = data.value("auto_checkout_hours", 4).toInt();
     const int days = data.value("expiring_days", 7).toInt();
     const int baud = data.value("serial_baud", 9600).toInt();
