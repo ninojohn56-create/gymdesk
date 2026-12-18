@@ -1,0 +1,112 @@
+import QtQuick
+
+// Font Awesome Free 7 Solid glyphs (bundled as a WOFF2 in the resources).
+Text {
+    id: root
+    property string name: "circle"
+
+    readonly property var glyphs: ({
+        "dumbbell": "\uf44b",
+        "users": "\uf0c0",
+        "user": "\uf007",
+        "user-plus": "\uf234",
+        "id-card": "\uf2c2",
+        "bolt": "\uf0e7",
+        "fingerprint": "\uf577",
+        "credit-card": "\uf09d",
+        "receipt": "\uf543",
+        "calendar-days": "\uf073",
+        "calendar": "\uf133",
+        "calendar-check": "\uf274",
+        "gear": "\uf013",
+        "sliders": "\uf1de",
+        "chart-column": "\ue0e3",
+        "gauge": "\uf624",
+        "magnifying-glass": "\uf002",
+        "plus": "\u002b",
+        "xmark": "\uf00d",
+        "pen": "\uf304",
+        "pencil": "\uf303",
+        "rotate-right": "\uf2f9",
+        "arrows-rotate": "\uf021",
+        "arrow-right-from-bracket": "\uf08b",
+        "arrow-right-to-bracket": "\uf090",
+        "snowflake": "\uf2dc",
+        "ban": "\uf05e",
+        "circle-check": "\uf058",
+        "circle-xmark": "\uf057",
+        "circle-info": "\uf05a",
+        "circle": "\uf111",
+        "triangle-exclamation": "\uf071",
+        "clock": "\uf017",
+        "clock-rotate-left": "\uf1da",
+        "stopwatch": "\uf2f2",
+        "download": "\uf019",
+        "trash": "\uf1f8",
+        "chevron-down": "\uf078",
+        "chevron-right": "\uf054",
+        "chevron-left": "\uf053",
+        "arrow-rotate-left": "\uf0e2",
+        "wallet": "\uf555",
+        "wifi": "\uf1eb",
+        "keyboard": "\uf11c",
+        "display": "\ue163",
+        "sun": "\uf185",
+        "moon": "\uf186",
+        "list": "\uf03a",
+        "filter": "\uf0b0",
+        "eye": "\uf06e",
+        "eye-slash": "\uf070",
+        "check": "\uf00c",
+        "database": "\uf1c0",
+        "lock": "\uf023",
+        "lock-open": "\uf3c1",
+        "play": "\uf04b",
+        "expand": "\uf065",
+        "compress": "\uf066",
+        "house": "\uf015",
+        "location-dot": "\uf3c5",
+        "envelope": "\uf0e0",
+        "phone": "\uf095",
+        "cake-candles": "\uf1fd",
+        "heart-pulse": "\uf21e",
+        "arrow-left": "\uf060",
+        "arrow-up": "\uf062",
+        "arrow-down": "\uf063",
+        "fire": "\uf06d",
+        "star": "\uf005",
+        "plug": "\uf1e6",
+        "file-csv": "\uf6dd",
+        "arrow-up-right-from-square": "\uf08e",
+        "tag": "\uf02b",
+        "building": "\uf1ad",
+        "shop": "\uf54f",
+        "barcode": "\uf02a",
+        "print": "\uf02f",
+        "user-check": "\uf4fc",
+        "square-check": "\uf14a",
+        "signal": "\uf012",
+        "power-off": "\uf011",
+        "money-bill-wave": "\uf53a",
+        "coins": "\uf51e",
+        "copy": "\uf0c5",
+        "qrcode": "\uf029",
+        "person-running": "\uf70c",
+        "weight-hanging": "\uf5cd",
+        "circle-half-stroke": "\uf042",
+        "info": "\uf129",
+        "folder-open": "\uf07c",
+        "server": "\uf233",
+        "rotate-left": "\uf2ea"
+    })
+
+    text: glyphs[name] !== undefined ? glyphs[name] : "\uf111"
+    font.family: (typeof iconFontFamily !== "undefined" && iconFontFamily !== "") ? iconFontFamily : "Font Awesome 7 Free Solid"
+    font.pixelSize: 16
+    font.weight: Font.Normal
+    color: theme.foreground
+    horizontalAlignment: Text.AlignHCenter
+    verticalAlignment: Text.AlignVCenter
+    textFormat: Text.PlainText
+    renderType: Text.QtRendering
+}

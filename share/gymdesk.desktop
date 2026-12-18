@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Name=GymDesk
+GenericName=Gym Membership Manager
+Comment=RFID check-ins, memberships, payments and attendance for your gym
+Exec=gymdesk
+Icon=gymdesk
+Terminal=false
+Categories=Utility;
+Keywords=gym;fitness;membership;rfid;attendance;check-in;club;reception;
+StartupNotify=true
+StartupWMClass=gymdesk

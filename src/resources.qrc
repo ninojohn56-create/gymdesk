@@ -1,0 +1,32 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="Main.qml">Main.qml</file>
+        <file alias="gymdesk.svg">../share/gymdesk.svg</file>
+        <file alias="i18n/en.json">i18n/en.json</file>
+        <file alias="i18n/da.json">i18n/da.json</file>
+        <file alias="fonts/fa-solid-900.woff2">../assets/fonts/fa-solid-900.woff2</file>
+        <file alias="components/qmldir">components/qmldir</file>
+        <file alias="components/Ui.qml">components/Ui.qml</file>
+        <file alias="components/Icon.qml">components/Icon.qml</file>
+        <file alias="components/AppButton.qml">components/AppButton.qml</file>
+        <file alias="components/AppTextField.qml">components/AppTextField.qml</file>
+        <file alias="components/AppComboBox.qml">components/AppComboBox.qml</file>
+        <file alias="components/TextAreaField.qml">components/TextAreaField.qml</file>
+        <file alias="components/CheckRow.qml">components/CheckRow.qml</file>
+        <file alias="components/Avatar.qml">components/Avatar.qml</file>
+        <file alias="components/StatusPill.qml">components/StatusPill.qml</file>
+        <file alias="components/AppScrollBar.qml">components/AppScrollBar.qml</file>
+        <file alias="components/ConfirmDialog.qml">components/ConfirmDialog.qml</file>
+        <file alias="pages/OverviewPage.qml">pages/OverviewPage.qml</file>
+        <file alias="pages/CheckinPage.qml">pages/CheckinPage.qml</file>
+        <file alias="pages/MembersPage.qml">pages/MembersPage.qml</file>
+        <file alias="pages/PlansPage.qml">pages/PlansPage.qml</file>
+        <file alias="pages/PaymentsPage.qml">pages/PaymentsPage.qml</file>
+        <file alias="pages/AttendancePage.qml">pages/AttendancePage.qml</file>
+        <file alias="pages/SettingsPage.qml">pages/SettingsPage.qml</file>
+        <file alias="dialogs/MemberDialog.qml">dialogs/MemberDialog.qml</file>
+        <file alias="dialogs/PlanDialog.qml">dialogs/PlanDialog.qml</file>
+        <file alias="dialogs/PaymentDialog.qml">dialogs/PaymentDialog.qml</file>
+        <file alias="dialogs/HelpDialog.qml">dialogs/HelpDialog.qml</file>
+    </qresource>
+</RCC>
