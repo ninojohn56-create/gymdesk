@@ -56,7 +56,12 @@ jobs:
       - name: Test
         env:
           QT_QPA_PLATFORM: offscreen
-        run: ctest --test-dir build --output-on-failure
+        run: |
+          if [ "$RUNNER_OS" = "Windows" ]; then
+            ./build/gymdesk_tests.exe -v2
+          else
+            ctest --test-dir build --output-on-failure
+          fi
 
       - name: Package for Windows
         if: runner.os == 'Windows'
