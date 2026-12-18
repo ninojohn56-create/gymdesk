@@ -394,7 +394,7 @@ private slots:
         for (const char *kindName : {"members", "payments", "attendance", "plans"}) {
             const QString kind = QString::fromLatin1(kindName);
             const QString path = b.exportCsv(kind);
-            QVERIFY2(path.startsWith('/'), qPrintable(path));
+            QVERIFY2(QDir::isAbsolutePath(path), qPrintable(path));
             QVERIFY(QFileInfo::exists(path));
             QFile file(path);
             QVERIFY(file.open(QIODevice::ReadOnly));
@@ -404,7 +404,7 @@ private slots:
             QVERIFY2(text.contains(needle), qPrintable(kind));
             paths << path;
         }
-        QVERIFY(b.exportCsv("nonsense").startsWith('/') == false);
+        QVERIFY(!QDir::isAbsolutePath(b.exportCsv("nonsense")));
         for (const QString &path : paths)
             QFile::remove(path);
     }
